@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflowy Advanced URL Constructor with History</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.tabs {
+    display: flex;
+    background: #34495e;
+    border-bottom: 3px solid #667eea;
+}
+
+.tab {
+    padding: 15px 30px;
+    background: none;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+}
+
+.tab:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.tab.active {
+    background: #667eea;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 30px;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+.section {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.section h2 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #555;
+    font-weight: 500;
+}
+
+.input-group input[type="text"],
+.input-group select,
+.input-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.input-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.input-group input[type="text"]:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+.operator-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.operator-btn {
+    padding: 8px 15px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.operator-btn:hover {
+    background: #764ba2;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(118,75,162,0.3);
+}
+
+#urlOutput {
+    background: #2c3e50;
+    color: #1abc9c;
+    padding: 20px;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+    min-height: 80px;
+    margin-bottom: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.build-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.copy-btn {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.reset-btn {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: white;
+}
+
+.harvest-btn {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.export-btn {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.import-btn {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    color: white;
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.history-section {
+    padding: 30px;
+}
+
+.history-item {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s;
+}
+
+.history-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.history-date {
+    color: #7f8c8d;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.history-query {
+    color: #2c3e50;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.history-url {
+    color: #3498db;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.history-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.history-btn {
+    padding: 5px 10px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s;
+}
+
+.history-btn:hover {
+    background: #2980b9;
+}
+
+.history-btn.delete {
+    background: #e74c3c;
+}
+
+.history-btn.delete:hover {
+    background: #c0392b;
+}
+
+.tag-harvest-section {
+    padding: 30px;
+}
+
+.harvested-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.tag-chip:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+}
+
+.tag-count {
+    background: rgba(255,255,255,0.3);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    font-size: 12px;
+}
+
+.help-text {
+    background: #e8f4fd;
+    border-left: 4px solid #3498db;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+}
+
+.date-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.success-message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #27ae60;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(39,174,96,0.4);
+    opacity: 0;
+    transform: translateX(100px);
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+.success-message.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.bookmarklet {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    margin: 10px 10px 10px 0;
+    transition: all 0.3s;
+}
+
+.bookmarklet:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(245,87,108,0.3);
+}
+
+.stats-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2em;
+    font-weight: bold;
+}
+
+.stat-label {
+    opacity: 0.9;
+    margin-top: 5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🔍 Workflowy Advanced URL Constructor</h1>
+        <p>Build complex searches • Track history • Export/Import • Harvest tags</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('builder')">🔨 Query Builder</button>
+        <button class="tab" onclick="switchTab('history')">📜 Search History</button>
+        <button class="tab" onclick="switchTab('harvest')">🏷️ Tag Harvester</button>
+        <button class="tab" onclick="switchTab('bookmarklets')">⚡ Bookmarklets</button>
+    </div>
+
+    <div id="builder" class="tab-content active">
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="section">
+                    <h2>📝 Basic Search</h2>
+                    <div class="input-group">
+                        <label>Keywords/Tags (space for AND, OR for OR)</label>
+                        <input type="text" id="keywords" placeholder="e.g., #project @john OR @jane">
+                    </div>
+                    <div class="input-group">
+                        <label>Exact Match (wrap in quotes)</label>
+                        <input type="text" id="exactMatch" placeholder="e.g., meeting notes">
+                    </div>
+                    <div class="input-group">
+                        <label>Exclude Terms (prefix with -)</label>
+                        <input type="text" id="exclude" placeholder="e.g., -#archived -completed">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔗 Hierarchical Search</h2>
+                    <div class="input-group">
+                        <label>Parent > Child Search</label>
+                        <input type="text" id="hierarchical" placeholder="e.g., #project > #task > @john">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📅 Date/Time Filters</h2>
+                    <div class="input-group">
+                        <label>Last Changed (1h, 3d, 2w)</label>
+                        <input type="text" id="lastChanged" placeholder="e.g., 7d">
+                    </div>
+                    <div class="input-group">
+                        <label>Created Within</label>
+                        <input type="text" id="created" placeholder="e.g., 1d">
+                    </div>
+                    <div class="input-group">
+                        <label>Completed Within</label>
+                        <input type="text" id="completed" placeholder="e.g., 3d">
+                    </div>
+                    <div class="date-inputs">
+                        <div class="input-group">
+                            <label>Date Before (MM/DD)</label>
+                            <input type="text" id="dateBefore" placeholder="12/31">
+                        </div>
+                        <div class="input-group">
+                            <label>Date After (MM/DD)</label>
+                            <input type="text" id="dateAfter" placeholder="01/01">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🎨 Color Filters</h2>
+                    <div class="input-group">
+                        <label>Text Color</label>
+                        <select id="textColor">
+                            <option value="">None</option>
+                            <option value="red">Red</option>
+                            <option value="orange">Orange</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="green">Green</option>
+                            <option value="blue">Blue</option>
+                            <option value="purple">Purple</option>
+                            <option value="pink">Pink</option>
+                            <option value="brown">Brown</option>
+                            <option value="gray">Gray</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Highlight Color</label>
+                        <select id="highlightColor">
+                            <option value="">None</option>
+                            <option value="red">Red</option>
+                            <option value="orange">Orange</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="green">Green</option>
+                            <option value="blue">Blue</option>
+                            <option value="purple">Purple</option>
+                            <option value="pink">Pink</option>
+                            <option value="brown">Brown</option>
+                            <option value="gray">Gray</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="section">
+                    <h2>📌 Type Filters</h2>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="isComplete"> is:complete</label>
+                        <label><input type="checkbox" id="isShared"> is:shared</label>
+                        <label><input type="checkbox" id="isEmbedded"> is:embedded</label>
+                        <label><input type="checkbox" id="isMirror"> is:mirror</label>
+                        <label><input type="checkbox" id="isImage"> is:image</label>
+                        <label><input type="checkbox" id="isBacklink"> is:backlink</label>
+                        <label><input type="checkbox" id="isDocument"> is:document</label>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔧 Quick Operators</h2>
+                    <div class="operator-buttons">
+                        <button class="operator-btn" onclick="addOperator('OR')">OR</button>
+                        <button class="operator-btn" onclick="addOperator('>')">></button>
+                        <button class="operator-btn" onclick="addOperator('-')">- (NOT)</button>
+                        <button class="operator-btn" onclick="addOperator('#')"># Tag</button>
+                        <button class="operator-btn" onclick="addOperator('@')">@ Person</button>
+                        <button class="operator-btn" onclick="addOperator('&quot;&quot;')">Quotes</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>💡 Common Searches</h2>
+                    <div class="operator-buttons">
+                        <button class="operator-btn" onclick="setPreset('today')">Today's Changes</button>
+                        <button class="operator-btn" onclick="setPreset('week')">This Week</button>
+                        <button class="operator-btn" onclick="setPreset('incomplete')">Incomplete Tasks</button>
+                        <button class="operator-btn" onclick="setPreset('highlighted')">All Highlighted</button>
+                        <button class="operator-btn" onclick="setPreset('images')">All Images</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🌐 Generated URL</h2>
+                    <div id="urlOutput">https://workflowy.com/#?q=</div>
+                    <div class="action-buttons">
+                        <button class="action-btn build-btn" onclick="buildAndSave()">🔨 Build & Save</button>
+                        <button class="action-btn copy-btn" onclick="copyURL()">📋 Copy URL</button>
+                        <button class="action-btn reset-btn" onclick="resetForm()">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div class="help-text">
+                    <strong>💡 Pro Tips:</strong><br>
+                    • All searches are saved to history automatically<br>
+                    • Export history to backup your searches<br>
+                    • Harvest tags from search results<br>
+                    • Combine multiple operators for complex queries
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="history" class="tab-content">
+        <div class="history-section">
+            <div class="section">
+                <h2>📊 History Statistics</h2>
+                <div class="stats-box">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSearches">0</div>
+                        <div class="stat-label">Total Searches</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="uniqueTags">0</div>
+                        <div class="stat-label">Unique Tags</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todaySearches">0</div>
+                        <div class="stat-label">Today's Searches</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔄 Import/Export</h2>
+                <div class="action-buttons">
+                    <button class="action-btn export-btn" onclick="exportHistory('json')">📦 Export JSON</button>
+                    <button class="action-btn export-btn" onclick="exportHistory('html')">📄 Export HTML</button>
+                    <button class="action-btn import-btn" onclick="document.getElementById('importFile').click()">📥 Import</button>
+                    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importHistory(this)">
+                    <button class="action-btn reset-btn" onclick="clearHistory()">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📜 Search History</h2>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="harvest" class="tab-content">
+        <div class="tag-harvest-section">
+            <div class="section">
+                <h2>🌾 Tag Harvester</h2>
+                <p>Paste your Workflowy content or search results to extract all tags:</p>
+                <div class="input-group">
+                    <label>Content to Harvest</label>
+                    <textarea id="harvestInput" placeholder="Paste Workflowy content here..."></textarea>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn harvest-btn" onclick="harvestTags()">🌾 Harvest Tags</button>
+                    <button class="action-btn copy-btn" onclick="copyHarvestedTags()">📋 Copy All Tags</button>
+                    <button class="action-btn export-btn" onclick="exportTags()">💾 Export Tags</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🏷️ Harvested Tags</h2>
+                <div id="harvestedStats"></div>
+                <div id="harvestedTags" class="harvested-tags"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookmarklets" class="tab-content">
+        <div class="history-section">
+            <div class="section">
+                <h2>⚡ Quick Access Bookmarklets</h2>
+                <p>Drag these to your bookmarks bar for instant access:</p>
+                
+                <div style="margin-top: 20px;">
+                    <a href="javascript:(function(){var q=prompt('Workflowy Search:','');if(q){window.open('https://workflowy.com/#?q='+encodeURIComponent(q));}})();" class="bookmarklet">
+                        🔍 Quick Search
+                    </a>
+                    
+                    <a href="javascript:(function(){window.open('https://workflowy.com/#?q=last-changed%3A1d');})();" class="bookmarklet">
+                        📅 Today's Changes
+                    </a>
+                    
+                    <a href="javascript:(function(){window.open('https://workflowy.com/#?q=is%3Acomplete%20last-changed%3A7d');})();" class="bookmarklet">
+                        ✅ Week's Completed
+                    </a>
+                    
+                    <a href="javascript:(function(){var t=window.getSelection().toString();if(t){window.open('https://workflowy.com/#?q='+encodeURIComponent(t));}else{alert('Select text first!');}})();" class="bookmarklet">
+                        🎯 Search Selection
+                    </a>
+
+                    <a href="javascript:(function(){var d=new Date();var m=(d.getMonth()+1).toString().padStart(2,'0');var day=d.getDate().toString().padStart(2,'0');window.open('https://workflowy.com/#?q='+m+'%2F'+day);})();" class="bookmarklet">
+                        📆 Today's Date
+                    </a>
+
+                    <a href="javascript:(function(){var tags=prompt('Enter tags to harvest from:','');if(tags){window.open('https://workflowy.com/#?q='+encodeURIComponent(tags));}})();" class="bookmarklet">
+                        🌾 Tag Harvester
+                    </a>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🛠️ Custom Bookmarklet Generator</h2>
+                <div class="input-group">
+                    <label>Bookmarklet Name</label>
+                    <input type="text" id="bmName" placeholder="e.g., My Custom Search">
+                </div>
+                <div class="input-group">
+                    <label>Search Query</label>
+                    <input type="text" id="bmQuery" placeholder="e.g., #important last-changed:1d">
+                </div>
+                <button class="action-btn build-btn" onclick="generateBookmarklet()">Generate Bookmarklet</button>
+                <div id="customBookmarklet" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="success-message" id="successMessage">
+    ✓ Action completed successfully!
+</div>
+
+<script>
+// State management
+let searchHistory = JSON.parse(localStorage.getItem('workflowySearchHistory') || '[]');
+let harvestedTagsData = new Map();
+let currentFocus = null;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateHistoryDisplay();
+    updateStats();
+    buildURL();
+});
+
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Update content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(tabName).classList.add('active');
+}
+
+function buildURL() {
+    let queryParts = [];
+    
+    // Basic search
+    const keywords = document.getElementById('keywords').value.trim();
+    if (keywords) queryParts.push(keywords);
+    
+    const exactMatch = document.getElementById('exactMatch').value.trim();
+    if (exactMatch) queryParts.push(`"${exactMatch}"`);
+    
+    const exclude = document.getElementById('exclude').value.trim();
+    if (exclude) queryParts.push(exclude);
+    
+    // Hierarchical
+    const hierarchical = document.getElementById('hierarchical').value.trim();
+    if (hierarchical) queryParts.push(hierarchical);
+    
+    // Date/Time
+    const lastChanged = document.getElementById('lastChanged').value.trim();
+    if (lastChanged) queryParts.push(`last-changed:${lastChanged}`);
+    
+    const created = document.getElementById('created').value.trim();
+    if (created) queryParts.push(`created:${created}`);
+    
+    const completed = document.getElementById('completed').value.trim();
+    if (completed) queryParts.push(`completed:${completed}`);
+    
+    const dateBefore = document.getElementById('dateBefore').value.trim();
+    if (dateBefore) queryParts.push(`date-before:${dateBefore}`);
+    
+    const dateAfter = document.getElementById('dateAfter').value.trim();
+    if (dateAfter) queryParts.push(`date-after:${dateAfter}`);
+    
+    // Colors
+    const textColor = document.getElementById('textColor').value;
+    if (textColor) queryParts.push(`text:${textColor}`);
+    
+    const highlightColor = document.getElementById('highlightColor').value;
+    if (highlightColor) queryParts.push(`highlight:${highlightColor}`);
+    
+    // Type filters
+    if (document.getElementById('isComplete').checked) queryParts.push('is:complete');
+    if (document.getElementById('isShared').checked) queryParts.push('is:shared');
+    if (document.getElementById('isEmbedded').checked) queryParts.push('is:embedded');
+    if (document.getElementById('isMirror').checked) queryParts.push('is:mirror');
+    if (document.getElementById('isImage').checked) queryParts.push('is:image');
+    if (document.getElementById('isBacklink').checked) queryParts.push('is:backlink');
+    if (document.getElementById('isDocument').checked) queryParts.push('is:document');
+    
+    const query = queryParts.join(' ');
+    const url = `https://workflowy.com/#?q=${encodeURIComponent(query)}`;
+    document.getElementById('urlOutput').textContent = url;
+    
+    return { url, query };
+}
+
+function buildAndSave() {
+    const { url, query } = buildURL();
+    
+    if (query) {
+        const historyItem = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            query: query,
+            url: url,
+            tags: extractTagsFromQuery(query)
+        };
+        
+        searchHistory.unshift(historyItem);
+        if (searchHistory.length > 100) searchHistory.pop();
+        
+        localStorage.setItem('workflowySearchHistory', JSON.stringify(searchHistory));
+        updateHistoryDisplay();
+        updateStats();
+        showSuccess('Search saved to history!');
+    }
+}
+
+function extractTagsFromQuery(query) {
+    const tags = [];
+    const hashTags = query.match(/#\w+/g) || [];
+    const atTags = query.match(/@\w+/g) || [];
+    return [...hashTags, ...atTags];
+}
+
+function updateHistoryDisplay() {
+    const historyList = document.getElementById('historyList');
+    if (!historyList) return;
+    
+    historyList.innerHTML = '';
+    
+    searchHistory.slice(0, 50).forEach(item => {
+        const historyItem = document.createElement('div');
+        historyItem.className = 'history-item';
+        
+        const date = new Date(item.date);
+        const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        
+        historyItem.innerHTML = `
+            <div>
+                <div class="history-date">${dateStr}</div>
+                <div class="history-query">${item.query}</div>
+                <div class="history-url">${item.url}</div>
+            </div>
+            <div class="history-actions">
+                <button class="history-btn" onclick="loadHistory('${item.id}')">Load</button>
+                <button class="history-btn" onclick="window.open('${item.url}')">Open</button>
+                <button class="history-btn delete" onclick="deleteHistory('${item.id}')">Delete</button>
+            </div>
+        `;
+        
+        historyList.appendChild(historyItem);
+    });
+}
+
+function updateStats() {
+    // Total searches
+    document.getElementById('totalSearches').textContent = searchHistory.length;
+    
+    // Unique tags
+    const allTags = new Set();
+    searchHistory.forEach(item => {
+        item.tags.forEach(tag => allTags.add(tag));
+    });
+    document.getElementById('uniqueTags').textContent = allTags.size;
+    
+    // Today's searches
+    const today = new Date().toDateString();
+    const todayCount = searchHistory.filter(item => 
+        new Date(item.date).toDateString() === today
+    ).length;
+    document.getElementById('todaySearches').textContent = todayCount;
+}
+
+function loadHistory(id) {
+    const item = searchHistory.find(h => h.id == id);
+    if (!item) return;
+    
+    // Parse and load the query back into the form
+    resetForm();
+    
+    // This is a simplified loader - you'd need more complex parsing for all operators
+    const query = item.query;
+    
+    // Extract components (simplified)
+    if (!query.includes('is:') && !query.includes('last-changed:') && 
+        !query.includes('created:') && !query.includes('text:')) {
+        document.getElementById('keywords').value = query;
+    }
+    
+    buildURL();
+    switchTab('builder');
+}
+
+function deleteHistory(id) {
+    searchHistory = searchHistory.filter(h => h.id != id);
+    localStorage.setItem('workflowySearchHistory', JSON.stringify(searchHistory));
+    updateHistoryDisplay();
+    updateStats();
+    showSuccess('Item deleted from history');
+}
+
+function clearHistory() {
+    if (confirm('Clear all search history? This cannot be undone.')) {
+        searchHistory = [];
+        localStorage.setItem('workflowySearchHistory', JSON.stringify(searchHistory));
+        updateHistoryDisplay();
+        updateStats();
+        showSuccess('History cleared');
+    }
+}
+
+function exportHistory(format) {
+    if (format === 'json') {
+        const dataStr = JSON.stringify(searchHistory, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        downloadFile(blob, 'workflowy-search-history.json');
+    } else if (format === 'html') {
+        let html = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Workflowy Search History</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .item { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .date { color: #666; font-size: 0.9em; }
+        .query { font-weight: bold; margin: 10px 0; }
+        .url { color: blue; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <h1>Workflowy Search History</h1>
+    <p>Exported: ${new Date().toLocaleString()}</p>
+    <hr>`;
+        
+        searchHistory.forEach(item => {
+            const date = new Date(item.date).toLocaleString();
+            html += `
+    <div class="item">
+        <div class="date">${date}</div>
+        <div class="query">${item.query}</div>
+        <div class="url"><a href="${item.url}">${item.url}</a></div>
+    </div>`;
+        });
+        
+        html += '</body></html>';
+        const blob = new Blob([html], { type: 'text/html' });
+        downloadFile(blob, 'workflowy-search-history.html');
+    }
+    
+    showSuccess(`History exported as ${format.toUpperCase()}`);
+}
+
+function importHistory(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (Array.isArray(imported)) {
+                searchHistory = [...imported, ...searchHistory];
+                // Remove duplicates based on URL
+                const seen = new Set();
+                searchHistory = searchHistory.filter(item => {
+                    if (seen.has(item.url)) return false;
+                    seen.add(item.url);
+                    return true;
+                });
+                
+                localStorage.setItem('workflowySearchHistory', JSON.stringify(searchHistory));
+                updateHistoryDisplay();
+                updateStats();
+                showSuccess('History imported successfully');
+            }
+        } catch (err) {
+            alert('Error importing file: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function harvestTags() {
+    const content = document.getElementById('harvestInput').value;
+    if (!content) {
+        alert('Please paste content to harvest tags from');
+        return;
+    }
+    
+    harvestedTagsData.clear();
+    
+    // Extract all tags
+    const hashTags = content.match(/#[\w\-]+/g) || [];
+    const atTags = content.match(/@[\w\-]+/g) || [];
+    
+    // Count occurrences
+    [...hashTags, ...atTags].forEach(tag => {
+        harvestedTagsData.set(tag, (harvestedTagsData.get(tag) || 0) + 1);
+    });
+    
+    // Display harvested tags
+    displayHarvestedTags();
+    showSuccess(`Harvested ${harvestedTagsData.size} unique tags`);
+}
+
+function displayHarvestedTags() {
+    const container = document.getElementById('harvestedTags');
+    const stats = document.getElementById('harvestedStats');
+    
+    container.innerHTML = '';
+    
+    if (harvestedTagsData.size === 0) {
+        container.innerHTML = '<p>No tags harvested yet</p>';
+        stats.innerHTML = '';
+        return;
+    }
+    
+    // Stats
+    let totalOccurrences = 0;
+    harvestedTagsData.forEach(count => totalOccurrences += count);
+    
+    stats.innerHTML = `
+        <p><strong>Total Unique Tags:</strong> ${harvestedTagsData.size}</p>
+        <p><strong>Total Occurrences:</strong> ${totalOccurrences}</p>
+    `;
+    
+    // Sort by frequency
+    const sorted = Array.from(harvestedTagsData.entries())
+        .sort((a, b) => b[1] - a[1]);
+    
+    sorted.forEach(([tag, count]) => {
+        const chip = document.createElement('div');
+        chip.className = 'tag-chip';
+        chip.innerHTML = `${tag}<span class="tag-count">${count}</span>`;
+        chip.onclick = () => {
+            document.getElementById('keywords').value = tag;
+            buildURL();
+            switchTab('builder');
+        };
+        container.appendChild(chip);
+    });
+}
+
+function copyHarvestedTags() {
+    const tags = Array.from(harvestedTagsData.keys()).join(' ');
+    copyToClipboard(tags);
+    showSuccess('Tags copied to clipboard');
+}
+
+function exportTags() {
+    const data = {
+        harvestedDate: new Date().toISOString(),
+        totalTags: harvestedTagsData.size,
+        tags: Array.from(harvestedTagsData.entries()).map(([tag, count]) => ({
+            tag,
+            count
+        }))
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadFile(blob, 'harvested-tags.json');
+    showSuccess('Tags exported');
+}
+
+function generateBookmarklet() {
+    const name = document.getElementById('bmName').value || 'Custom Search';
+    const query = document.getElementById('bmQuery').value;
+    
+    if (!query) {
+        alert('Please enter a search query');
+        return;
+    }
+    
+    const code = `javascript:(function(){window.open('https://workflowy.com/#?q=${encodeURIComponent(query)}');})();`;
+    
+    const container = document.getElementById('customBookmarklet');
+    container.innerHTML = `
+        <p>Drag this to your bookmarks bar:</p>
+        <a href="${code}" class="bookmarklet">${name}</a>
+    `;
+}
+
+// Utility functions
+function copyURL() {
+    const { url } = buildURL();
+    copyToClipboard(url);
+    showSuccess('URL copied to clipboard');
+}
+
+function copyToClipboard(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+}
+
+function downloadFile(blob, filename) {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function showSuccess(message) {
+    const msg = document.getElementById('successMessage');
+    msg.textContent = '✓ ' + message;
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 3000);
+}
+
+function resetForm() {
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+    document.querySelectorAll('select').forEach(el => el.value = '');
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+    document.getElementById('urlOutput').textContent = 'https://workflowy.com/#?q=';
+}
+
+function addOperator(op) {
+    const target = currentFocus || document.getElementById('keywords');
+    if (op === '""') {
+        const start = target.selectionStart;
+        const end = target.selectionEnd;
+        const text = target.value;
+        target.value = text.substring(0, start) + '"' + text.substring(start, end) + '"' + text.substring(end);
+    } else {
+        target.value += (target.value ? ' ' : '') + op;
+    }
+    target.focus();
+    buildURL();
+}
+
+function setPreset(type) {
+    resetForm();
+    switch(type) {
+        case 'today':
+            document.getElementById('lastChanged').value = '1d';
+            break;
+        case 'week':
+            document.getElementById('lastChanged').value = '7d';
+            break;
+        case 'incomplete':
+            document.getElementById('keywords').value = '#task OR #todo';
+            break;
+        case 'highlighted':
+            document.getElementById('keywords').value = 'highlight:red OR highlight:yellow OR highlight:green';
+            break;
+        case 'images':
+            document.getElementById('isImage').checked = true;
+            break;
+    }
+    buildAndSave();
+}
+
+// Track focus
+document.querySelectorAll('input[type="text"]').forEach(input => {
+    input.addEventListener('focus', function() {
+        currentFocus = this;
+    });
+});
+
+// Auto-build on input
+document.querySelectorAll('input, select').forEach(element => {
+    element.addEventListener('input', buildURL);
+    element.addEventListener('change', buildURL);
+});
+</script>
+
+</body>
+</html>
